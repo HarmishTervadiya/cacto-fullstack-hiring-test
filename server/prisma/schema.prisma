@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Release {
+  id             Int            @id @default(autoincrement())
+  name           String
+  dueDate        DateTime       @map("due_date")
+  additionalInfo String?        @default("") @map("additional_info")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  steps          ReleaseStep[]
+
+  @@map("releases")
+}
+
+model ReleaseStep {
+  id        Int     @id @default(autoincrement())
+  releaseId Int     @map("release_id")
+  stepKey   String  @map("step_key")
+  completed Boolean @default(false)
+  release   Release @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+
+  @@unique([releaseId, stepKey])
+  @@map("release_steps")
+}
